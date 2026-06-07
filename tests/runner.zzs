@@ -1,0 +1,59 @@
+from test/more import *;
+from std/proc import Env, Proc;
+
+if ( not Env.get( "AUTHOR_TESTING", false ) ) {
+	say("ok 1 - author-only runner # SKIP requires AUTHOR_TESTING=1");
+	say("1..1");
+	Proc.exit(0);
+}
+
+let env := {
+	PATH: Env.get( "PATH", "" ),
+	ZUZULIB: "modules",
+	ZUZU: "",
+};
+
+let module_files := Proc.run(
+	"find",
+	[ "modules", "-type", "f", "!", "-name", "*.zzm" ],
+	{ capture_stdout: true, capture_stderr: true },
+);
+is( module_files{stdout}, "", "modules only contains installable .zzm files" );
+
+let eval_run := Proc.run(
+	"zuzu",
+	[ "scripts/forth.zzs", "-e", ": square dup * ; 9 square ." ],
+	{ capture_stdout: true, capture_stderr: true, env: env },
+);
+is( eval_run{exit_code}, 0, "forth.zzs -e exits successfully" );
+is( eval_run{stdout}, "81 ", "forth.zzs -e prints output" );
+
+let stdin_run := Proc.run(
+	"zuzu",
+	[ "scripts/forth.zzs", "-" ],
+	{
+		capture_stdout: true,
+		capture_stderr: true,
+		stdin: "1 2 + .",
+		env: env,
+	},
+);
+is( stdin_run{stdout}, "3 ", "forth.zzs reads stdin source" );
+
+let help_run := Proc.run(
+	"zuzu",
+	[ "scripts/forth.zzs", "--help" ],
+	{ capture_stdout: true, capture_stderr: true, env: env },
+);
+is( help_run{exit_code}, 0, "forth.zzs --help exits successfully" );
+like( help_run{stdout}, /Usage: forth\.zzs/, "forth.zzs --help prints usage" );
+
+let error_run := Proc.run(
+	"zuzu",
+	[ "scripts/forth.zzs", "-e", "missing-word" ],
+	{ capture_stdout: true, capture_stderr: true, env: env },
+);
+ok( error_run{exit_code} != 0, "forth.zzs errors exit non-zero" );
+like( error_run{stderr}, /Undefined word/, "forth.zzs errors print stderr" );
+
+done_testing();
