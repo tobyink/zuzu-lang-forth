@@ -68,9 +68,9 @@ class ForthError extends Exception {
 	let Number column with get := 0;
 
 	method to_String () {
-		if ( line > 0 ) {
-			return self{message} _ " at " _ source_name _ ":" _
-				line _ ":" _ column;
+		if ( self{line} > 0 ) {
+			return self{message} _ " at " _ self{source_name} _ ":" _
+				self{line} _ ":" _ self{column};
 		}
 		return self{message};
 	}
