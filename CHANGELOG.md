@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.0.2
 
 - Fix command-line runner error diagnostics on runtimes that do not expose
   inherited exception fields as bare variables.
